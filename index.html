@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraction Bakery Escape</title>
+<meta name="claude:search" content="A fractions escape room set in a bakery, for Grade 5 practice. Players open seven locks (equivalent fractions, converting, comparing, adding, subtracting, multiplying, dividing), collect letters and spell a word to leave. Three levels, hints, and short step-by-step lessons for every skill. Also has four timed fluency games. Illustrated corners, keypad and fraction entry. Also a maths breakout game.">
+<style>
+:root{--ink:#1d2433;--chrome:#141a26;--chrome2:#1f2738;--gold:#f2c14e;--ok:#4caf7a;--bad:#e05d5d;--paper:#fbf6e6}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:#0d121c;color:#eef2f8;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+.hidden{display:none!important}
+/* hub */
+#hub{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+.hero{text-align:center;margin-bottom:26px}
+.hero h1{font-size:clamp(30px,5vw,50px);margin:8px 0 6px;letter-spacing:1px}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#b8c2d6;max-width:680px;margin:0 auto;line-height:1.5}
+.howto{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+.howto div{background:var(--chrome2);border:1px solid #2c3850;border-radius:12px;padding:10px 14px;font-size:14px;color:#cfd8e8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:22px}
+.card{border-radius:18px;padding:20px;position:relative;overflow:hidden;border:2px solid #ffffff14;transition:transform .15s,box-shadow .15s;text-align:left;color:#fff;min-height:190px;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 30px #0008}
+.card .ic{font-size:46px}
+.card h3{margin:8px 0 4px;font-size:22px}
+.card .cn{font-size:14px;opacity:.9;line-height:1.4;flex:1}
+.card .st{margin-top:12px;font-size:14px;font-weight:700;background:#0004;border-radius:8px;padding:6px 10px;align-self:flex-start}
+.card .num{position:absolute;right:16px;top:12px;font-size:56px;font-weight:900;opacity:.18}
+/* game */
+#game{max-width:1100px;margin:0 auto;padding:10px 12px 30px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--chrome);border:1px solid #273148;border-radius:14px;padding:8px 12px}
+.bar .t{font-weight:800;font-size:18px;flex:1;min-width:200px}
+.bar .t small{display:block;font-weight:400;font-size:12px;color:#9fb0cc}
+.pill{background:var(--chrome2);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.btn{background:#2b3650;color:#fff;padding:8px 14px;font-weight:700}
+.btn:hover{background:#3a4868}
+.btn.gold{background:var(--gold);color:#2a2005}
+.btn.gold:hover{filter:brightness(1.07)}
+.stage{position:relative;margin-top:10px;border-radius:16px;overflow:hidden;border:3px solid #273148;background:#000}
+.stage svg{display:block;width:100%;height:auto}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:84px;background:#000a;color:#fff;font-size:30px;border-radius:12px}
+.nav:hover{background:#000d}
+#navL{left:8px}#navR{right:8px}
+.wallname{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:#000a;padding:4px 14px;border-radius:999px;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.inv{display:flex;gap:10px;align-items:center;margin-top:10px;background:var(--chrome);border:1px solid #273148;border-radius:14px;padding:8px 12px;flex-wrap:wrap}
+.inv .lab{font-size:13px;color:#9fb0cc;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-right:4px}
+.slot{width:64px;height:64px;border-radius:12px;background:#0c111b;border:2px dashed #34405a;display:flex;align-items:center;justify-content:center;font-size:30px;position:relative}
+.slot.full{border:2px solid var(--gold);background:#1e2536}
+.slot .cd{font-size:13px;position:absolute;bottom:2px;right:6px;font-weight:800;color:var(--gold)}
+.codecard{flex-direction:column;font-size:22px;line-height:1}
+.codecard b{font-size:24px;color:#fff}
+.hot{cursor:pointer}
+.hot:hover,.hot:focus{filter:drop-shadow(0 0 10px #ffe68a) brightness(1.08);outline:none}
+.sparkle{animation:tw 1.6s infinite}
+@keyframes tw{50%{opacity:.25}}
+/* modal */
+#ov{position:fixed;inset:0;background:#05080ecc;display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal{background:#fff;color:var(--ink);border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:22px 22px 18px;position:relative;box-shadow:0 20px 60px #000a}
+.modal h2{margin:0 0 6px;font-size:24px}
+.modal .x{position:absolute;right:12px;top:10px;background:#eef1f6;width:36px;height:36px;font-size:18px;color:#333}
+.modal p{line-height:1.5}
+.q{background:#fff6d6;border-left:5px solid var(--gold);padding:10px 12px;border-radius:8px;font-size:17px}
+.paper{background:var(--paper);border:2px solid #d9cba6;border-radius:10px;padding:14px 16px;font-size:18px;line-height:1.6}
+.cheque{background:linear-gradient(135deg,#eaf4ea,#d6ead9);border:2px solid #8fb79a;border-radius:10px;padding:16px;font-family:Georgia,serif}
+.cheque .sm{font-size:13px;color:#3e6150;letter-spacing:1px}
+.cheque .words{font-size:22px;font-style:italic;margin:10px 0;border-bottom:1px dashed #6c8f78;padding-bottom:6px}
+.tiny{font-size:22px;font-family:Georgia,serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips span{background:#e9eefb;border-radius:8px;padding:6px 10px;font-weight:700}
+.big{font-size:30px;font-weight:800;text-align:center;letter-spacing:2px;margin:8px 0}
+.slots{display:flex;gap:8px;justify-content:center;margin:14px 0 10px;flex-wrap:wrap}
+.slots div{width:46px;height:58px;border-radius:10px;background:#1d2433;color:#ffe9a6;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;border:3px solid #39445e}
+.slots div.cur{border-color:var(--gold)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center}
+.pad button{height:56px;font-size:24px;font-weight:800;background:#e6ebf4;color:#1d2433}
+.pad button:hover{background:#d4dcea}
+.pad .go{background:var(--ok);color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.opts button{background:#e6ebf4;color:#1d2433;padding:10px 14px;font-weight:700;font-size:16px}
+.opts button:disabled{opacity:.35}
+.msg{min-height:26px;text-align:center;font-weight:700;margin-top:10px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.row .btn{background:#2b3650}
+.row .btn.gold{background:var(--gold);color:#2a2005}
+.hintbox{background:#eaf6ef;border-left:5px solid var(--ok);padding:10px 12px;border-radius:8px;margin-top:10px}
+.sol{background:#eef3ff;border-radius:10px;padding:10px 12px;margin-top:8px}
+details{margin-top:12px;background:#f5f7fb;border-radius:10px;padding:8px 12px}
+summary{cursor:pointer;font-weight:700}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2738;border:2px solid var(--gold);color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-weight:700;max-width:90vw;text-align:center;box-shadow:0 10px 30px #0009}
+.stars{font-size:44px;text-align:center;letter-spacing:6px}
+table.key{width:100%;border-collapse:collapse;font-size:15px}
+table.key td{border-bottom:1px solid #e3e7ef;padding:6px 4px;vertical-align:top}
+.center{text-align:center}
+input.pin{font-size:24px;padding:8px;width:140px;text-align:center;border:2px solid #c9d1e0;border-radius:10px;letter-spacing:6px}
+svg.fig{display:block;margin:8px auto;max-width:100%}
+.foot{text-align:center;color:#6f7d96;font-size:13px;margin-top:30px}
+/* decimals edition */
+#hub{max-width:1060px}
+.now{background:var(--chrome);border:1px solid #2c3850;border-radius:14px;padding:12px 16px;text-align:center;margin:18px auto 0;max-width:680px;font-weight:700;line-height:1.45}
+.week{margin-top:18px;border-radius:18px;background:var(--chrome);border:1px solid #273148;padding:16px}
+.week.open{border:2px solid var(--gold);background:#1b2233}
+.wh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.wh h2{margin:0;font-size:21px}.wh .dt{color:#b8c2d6;font-size:15px;flex:1;min-width:150px}
+.tag{font-size:14px;font-weight:700;border-radius:999px;padding:5px 12px;background:#2b3650;color:#dbe4f5}
+.week.open .tag{background:var(--gold);color:#2a2005}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.card{min-height:0;min-width:0;font-size:16px;padding:16px}
+.card h3{font-size:20px;margin:6px 0 4px}.card .ic{font-size:36px;line-height:1.1}
+.card .cn{font-size:15px;opacity:1}
+.card.lock{background:#1a2130!important;border-color:#2c3850;cursor:not-allowed;color:#b4bfd3}
+.card.lock:hover{transform:none;box-shadow:none}.card.lock .ic{filter:grayscale(1);opacity:.55}
+.kind{position:absolute;right:14px;top:14px;font-size:13px;font-weight:700;background:#0005;border-radius:999px;padding:4px 10px;color:#fff}
+.tbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.foot{font-size:14px;color:#9aa7be}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.disp{min-height:60px;border-radius:12px;background:#1d2433;color:#ffe9a6;font-size:34px;font-weight:800;display:flex;align-items:center;justify-content:center;max-width:300px;margin:12px auto;border:3px solid var(--gold);letter-spacing:2px;padding:0 10px}
+.pad{grid-template-columns:repeat(3,minmax(0,72px))}
+.goKey{display:block;margin:8px auto 0;width:232px;max-width:100%;height:52px;background:#2f7d55;color:#fff;font-weight:800;font-size:18px}
+.goKey:hover{filter:brightness(1.1)}
+.msg.ok{color:#24734b}.msg.bad{color:#b8322f}
+/* fluency */
+#flu{max-width:820px;margin:0 auto;padding:10px 12px 30px}
+.fpan{background:#fff;color:var(--ink);border-radius:18px;padding:22px 18px;margin-top:10px;min-height:430px}
+.clock{height:16px;border-radius:99px;background:#273148;overflow:hidden;margin-top:10px}.clock i{display:block;height:100%;background:var(--gold);width:100%}
+.clock.low i{background:#ef6b5e}
+.cells{display:flex;gap:5px;margin-top:10px}.cells i{flex:1;height:18px;border-radius:5px;background:#273148}.cells i.on{background:#58c98d}
+.fq{font-size:clamp(28px,7vw,44px);font-weight:800;text-align:center;margin:6px 0 4px}
+.fact{text-align:center;font-size:18px;color:#46526a;min-height:26px}
+.fopt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:460px;margin:20px auto 0}
+.fopt.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fopt button{min-height:64px;font-size:26px;font-weight:800;background:#e6ebf4;color:#1d2433}.fopt button:hover{background:#d4dcea}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;max-width:560px;margin:14px auto 0}
+.cols button{min-height:52px;font-size:21px;font-weight:800;background:#e6ebf4;color:#1d2433}
+.cols button:hover{background:#d4dcea}.cols button.sel{background:#1d2433;color:#ffe9a6}
+.cols button.done{background:#d8f1e3;color:#24734b;cursor:default}.cols button.no{background:#f9d9d6}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.lv button{padding:14px 8px;background:#e6ebf4;color:#1d2433;font-size:15px;line-height:1.4}.lv button b{display:block;font-size:20px}
+.lv button:hover{background:#d4dcea}
+.miss{margin:8px 0;padding:0;list-style:none}.miss li{background:#eef3ff;border-radius:10px;padding:10px 12px;margin-top:8px}
+@media(max-width:560px){.pair{grid-template-columns:minmax(0,1fr)}.lv{grid-template-columns:minmax(0,1fr)}.nav{width:42px;height:64px}.slot{width:52px;height:52px}#hub{padding-top:14px}.modal{padding:18px 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* fractions edition */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 3px;font-weight:800;font-size:.92em}
+.fr>span+span{border-top:2px solid currentColor;padding:0 3px}
+.mx{white-space:nowrap;font-weight:800}
+.eq{font-size:30px;font-weight:800;text-align:center;margin:12px 0}
+.eq .fr{margin:0 6px}
+.ds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.ds div{border-radius:10px;padding:8px;text-align:center;font-size:20px;font-weight:800;background:#e9eefb}
+.ds div:nth-child(2){background:#fdeed0}.ds div:nth-child(3){background:#dff3e6}
+.ds small{display:block;font-size:14px;font-weight:700;color:#46526a;margin-bottom:4px}
+.fin{display:flex;gap:10px;align-items:center;justify-content:center;margin:12px 0}
+.fin button{min-width:74px;height:54px;padding:0 8px;background:#1d2433;color:#ffe9a6;font-size:27px;font-weight:800;border:3px solid #39445e}
+.fin button.cur{border-color:var(--gold);box-shadow:0 0 0 3px #f2c14e55}
+.fin .st{display:grid;gap:5px}.fin .st i{height:4px;background:#1d2433;border-radius:2px}
+.fin small{display:block;text-align:center;font-size:14px;color:#46526a}
+.lv{margin-top:18px}.lv button{background:var(--chrome2);color:#eef2f8;border:2px solid #34405a;border-radius:14px;padding:16px 14px;text-align:left}
+.lv button:hover{background:#2a3550;border-color:var(--gold)}.lv button b{color:var(--gold);margin-bottom:4px}
+.band{background:var(--chrome);border:1px solid #273148;border-radius:18px;padding:18px;margin-top:18px}
+.band h2{margin:0 0 4px;font-size:21px}.band p{margin:0;color:#c5cfe1;line-height:1.5}
+.tops{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.tops button{background:var(--chrome2);color:#fff;border:1px solid #34405a;text-align:left;padding:12px 14px;font-weight:700;min-height:48px}
+.tops button:hover{background:#2f3b57}
+.modal .tops button{background:#e9eefb;color:var(--ink);border:0}.modal .tops button:hover{background:#d8e1f7}
+.poster{display:block;width:100%;height:auto;border-radius:18px;border:3px solid #273148}
+.opts button .fr,.opts button .mx{font-size:22px}.opts button{min-width:74px;min-height:64px}
+.dots{display:flex;gap:6px;margin:2px 44px 10px 0}.dots i{height:6px;flex:1;border-radius:9px;background:#dbe1ec}.dots i.on{background:#2f7d55}
+.stepsl{list-style:none;margin:10px 0;padding:0}.stepsl li{background:#eaf6ef;border-radius:10px;padding:9px 12px;margin-top:6px;font-size:17px}
+.stepsl li.now{background:#fff6d6;font-weight:700}
+.teach{background:#fff6d6;border-radius:12px;padding:12px;margin-top:10px;text-align:center}
+.modal .btn.gold,.teach .btn.gold{min-height:44px}
+.slot.let{width:44px;height:52px;font-size:26px;font-weight:900}
+.slots div{color:#ffe9a6}
+.big2{font-size:20px;line-height:1.6}
+@media(max-width:560px){.slot.let{width:36px;height:44px;font-size:21px}.ds{gap:5px}.ds div{font-size:17px;padding:6px 4px}.eq{font-size:25px}}
+
+#modal .stepsl li.now{border:0;margin:6px 0 0;max-width:none;text-align:left;border-radius:10px}
+.modal .row{margin-top:8px}
+@media(max-width:560px){.wallname{bottom:auto;top:6px;font-size:11px;padding:2px 10px}}
+
+.modal .lv button{background:#e9eefb;color:var(--ink);border:0;text-align:center}.modal .lv button b{color:var(--ink)}.modal .lv button:hover{background:#d8e1f7}
+.tgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;margin-top:14px}
+.tg{color:#fff;text-align:left;padding:14px;border-radius:14px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.35}
+.tg:hover{filter:brightness(1.1)}.tg .ic{font-size:32px;line-height:1.1}.tg b{font-size:19px}.tg small{margin-top:auto;font-size:14px;font-weight:700;background:#0004;border-radius:8px;padding:4px 9px;align-self:flex-start}
+.tray{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:10px;background:#aab8bf;border-radius:10px;padding:5px;text-align:center;font-size:clamp(16px,4vw,26px);line-height:1.3}
+.tray span{filter:grayscale(1);opacity:.2}.tray .on{filter:none;opacity:1}
+.fpan .fr{font-size:.86em}.cols button{min-height:60px}.fpan{min-height:380px}
+</style>
+</head>
+<body>
+<section id="hub">
+  <div class="hero">
+    <h1>Fraction Bakery Escape</h1>
+    <p>The bakery door has locked behind you! Open seven locks, collect seven letters and spell the secret word to get out.</p>
+  </div>
+  <div id="poster"></div>
+  <div class="tbar" id="cont"></div>
+  <div class="lv" id="lv"></div>
+  <div class="band"><h2>Beat the timer</h2><p>Four quick games to build your speed. Choose your own time.</p><div class="tgs" id="timed"></div></div>
+  <div class="band"><h2>Not sure how to do one? Learn it first</h2><p>Each short lesson shows you the method, then does one with you, step by step. You can also open the lesson from any lock.</p><div class="tops" id="tops"></div></div>
+  <div class="foot">The escape room has no timer. Your game is saved on this device, so you can stop and carry on later.</div>
+</section>
+<section id="game" class="hidden">
+  <div class="bar">
+    <button class="btn" id="backBtn">◀ Start page</button>
+    <div class="t" id="roomTitle"></div>
+    <button class="btn" id="lessonBtn">📖 Lessons</button>
+    <button class="btn" id="teachBtn" aria-label="Teacher answers">🔑</button>
+  </div>
+  <div class="stage"><div id="svgWrap"></div>
+    <button class="nav" id="navL" aria-label="Turn left">◀</button><button class="nav" id="navR" aria-label="Turn right">▶</button>
+    <div class="wallname" id="wallName"></div>
+  </div>
+  <div class="inv"><span class="lab">Item</span><div class="slot let" id="itemSlot"></div><span class="lab" style="margin-left:10px">Letters</span><span id="letters" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+</section>
+<section id="flu" class="hidden">
+  <div class="bar"><button class="btn" id="fBack">◀ Start page</button><div class="t" id="fTitle"></div><span class="pill" id="fTime"></span></div>
+  <div class="clock" id="fClock"><i></i></div><div class="tray" id="fCells" aria-hidden="true"></div><div class="fpan" id="fPan"></div>
+</section>
+<div id="ov" class="hidden"><div class="modal" id="modal"></div></div>
+<div id="toast" class="hidden" role="status"></div>
+<script>
+/* ---------- helpers ---------- */
+let rng = Math.random;
+function seedRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ri=(a,b)=>a+Math.floor(rng()*(b-a+1));
+const pick=a=>a[Math.floor(rng()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- fractions: every value is kept as whole-number top and bottom ---------- */
+const gcd=(a,b)=>b?gcd(b,a%b):a,lcm=(a,b)=>a*b/gcd(a,b);
+const fr=(a,b)=>`<span class="fr" role="img" aria-label="${a} over ${b}"><span>${a}</span><span>${b}</span></span>`;
+const mx=(w,a,b)=>w?`<span class="mx">${w}${a?fr(a,b):''}</span>`:fr(a,b);
+const red=(n,d)=>{const g=gcd(n,d);return [n/g,d/g]};
+const show=(n,d)=>{[n,d]=red(n,d);const w=Math.floor(n/d);return n%d?mx(w,n%d,d):String(w)};        // simplest form, mixed if more than 1
+const raw=(n,d)=>d===1?String(n):fr(n,d);
+const until=(f,ok)=>{let x,g=0;do{x=f()}while(!ok(x)&&g++<20000);return x};
+const prop=(b)=>{const a=until(()=>ri(1,b-1),a=>gcd(a,b)===1);return [a,b]};                            // proper fraction, simplest form
+const A=(a,b,c)=>({f:'wnd',ans:[a,b,c]});
+function answer(n,d){[n,d]=red(n,d);if(d===1)return {f:'n',ans:[n]};if(n<d)return {f:'nd',ans:[n,d]};return {f:'wnd',ans:[Math.floor(n/d),n%d,d]}}
+const back=(n,d)=>{const [a,b]=red(n,d);return `${b!==d?` = ${raw(a,b)}`:''}${a>b&&b>1?` = ${show(a,b)}`:''}`};       // simplify, then change back
+const ds=(h,v)=>`<div class="ds">${h.map((x,i)=>`<div><small>${x}</small>${v[i]}</div>`).join('')}</div>`;
+const simp=(n,d)=>{const g=gcd(n,d);return g>1?[{p:`Simplify ${fr(n,d)}. What is the HCF of ${n} and ${d}?`,a:g}]:[]};
+const chg=(n,d)=>{[n,d]=red(n,d);return n>d&&d>1?[{p:`Change back: how many wholes are in ${fr(n,d)}?`,a:Math.floor(n/d)}]:[]};
+
+const ren=(a,b,M)=>b===M?[]:[{p:`${fr(a,b)} = ${fr('?',M)}. What is the numerator?`,a:a*M/b}];
+const amt=(w,a,b)=>w?(a?`${mx(w,a,b)} litres`:`${w} litres`):`${fr(a,b)} of a litre`;
+const TOP={
+eq:{name:'Equivalent fractions',box:'Spice drawers',icon:'🧂',
+ make(l){
+  if(l===0){const [a,b]=prop(ri(2,6)),k=ri(2,5);return {say:`The recipe needs ${fr(a,b)} of a cup of sugar. The measuring cup is marked in parts of ${b*k}.`,ask:'What is the missing numerator?',eq:`${fr(a,b)} = ${fr('?',b*k)}`,f:'n',ans:[a*k],
+    hint:`What do you multiply ${b} by to get ${b*k}? Multiply the top by the same number.`,sol:`${b} × ${k} = ${b*k}, so ${a} × ${k} = <b>${a*k}</b>. ${fr(a,b)} = ${fr(a*k,b*k)}`,
+    steps:[{p:`${b} × ? = ${b*k}`,a:k},{p:`Do the same to the top: ${a} × ${k}`,a:a*k}]}}
+  const [a,b]=prop(l===1?ri(3,8):ri(5,12)),k=l===1?ri(2,6):ri(6,12),n=a*k,d=b*k;
+  return {say:`${n} of the ${d} spice jars are full.`,ask:'What fraction is full? Write it in its simplest form.',eq:`${fr(n,d)} = ?`,f:'nd',ans:[a,b],
+   hint:`Find the highest common factor (HCF) of ${n} and ${d}. Divide the top and the bottom by it.`,sol:`HCF of ${n} and ${d} is ${k}. ${n} ÷ ${k} = ${a} and ${d} ÷ ${k} = ${b}, so <b>${fr(a,b)}</b>`,
+   steps:[{p:`What is the HCF of ${n} and ${d}?`,a:k},{p:`Top: ${n} ÷ ${k}`,a:a},{p:`Bottom: ${d} ÷ ${k}`,a:b}]}}},
+conv:{name:'Mixed and improper',box:'Pizza oven',icon:'🍕',
+ make(l){
+  const up=l===0||(l===2&&rng()<.5),[a,b]=prop(l===0?ri(2,5):l===1?ri(3,8):ri(6,12)),w=l===0?ri(1,4):l===1?ri(2,6):ri(5,11),n=w*b+a;
+  if(up)return {say:`There are ${mx(w,a,b)} pizzas. Every whole pizza is cut into ${b} equal slices.`,ask:'Write this as an improper fraction.',eq:`${mx(w,a,b)} = ?`,f:'nd',ans:[n,b],exact:1,want:'an improper fraction with the same denominator',
+    hint:'Use MAD. Multiply the whole number by the denominator, Add the numerator, and the Denominator stays the same.',sol:`${w} × ${b} = ${w*b}, then ${w*b} + ${a} = ${n}. The denominator stays: <b>${fr(n,b)}</b>`,
+    steps:[{p:`Multiply: ${w} × ${b}`,a:w*b},{p:`Add the numerator: ${w*b} + ${a}`,a:n},{p:'What does the denominator stay as?',a:b}]};
+  return {say:`${n} slices of pizza are left. Every whole pizza had ${b} equal slices.`,ask:'How many pizzas is that? Write a mixed number.',eq:`${fr(n,b)} = ?`,f:'wnd',ans:[w,a,b],exact:1,want:'a mixed number with a proper fraction',
+    hint:`Divide: ${n} ÷ ${b}. The quotient is the whole number and the remainder is the new numerator.`,sol:`${n} ÷ ${b} = ${w} remainder ${a}, so <b>${mx(w,a,b)}</b>`,
+    steps:[{p:`${n} ÷ ${b}: how many wholes?`,a:w},{p:`${w} × ${b} = ${w*b}. What is the remainder, ${n} − ${w*b}?`,a:a},{p:'What does the denominator stay as?',a:b}]}}},
+cmp:{name:'Compare and order',box:'Jug cupboard',icon:'🫗',
+ make(l){
+  let L,same=rng()<.5;
+  if(l===0){if(same){const b=ri(6,12);L=until(()=>[0,0,0,0].map(()=>[ri(1,b-1),b]),x=>new Set(x.map(y=>y[0])).size===4)}else{const a=ri(1,4);L=until(()=>[0,0,0,0].map(()=>[a,ri(a+1,12)]),x=>new Set(x.map(y=>y[1])).size===4)}}
+  else{const set=l===1?pick([[2,4,8],[3,6,12],[2,5,10],[2,3,6]]):pick([[3,4,6,12],[4,5,10,20],[2,3,8,12],[3,5,15]]);
+   L=until(()=>[0,0,0,0].map((_,i)=>{const [a,b]=prop(pick(set));return [l===2&&i<2?a+b:a,b]}),x=>new Set(x.map(y=>y[0]/y[1])).size===4&&new Set(x.map(y=>y[1])).size>=3)}
+  const lay=shuffle(L.map((x,i)=>({n:x[0],d:x[1],s:l===2&&i===0?mx(1,x[0]-x[1],x[1]):fr(x[0],x[1])}))),K='ABCD';lay.forEach((x,i)=>x.k=K[i]);
+  const by=lay.slice().sort((p,q)=>p.n*q.d-q.n*p.d),M=lay.map(x=>x.d).reduce(lcm),sd=l===0&&same;
+  let steps;
+  if(l===0)steps=sd?[{p:'The denominators match, so compare the numerators. Which numerator is smallest?',a:Math.min(...lay.map(x=>x.n))},{p:'Which numerator is largest?',a:Math.max(...lay.map(x=>x.n))}]:[{p:'The numerators match, so compare the size of the pieces. Which denominator makes the smallest pieces?',a:Math.max(...lay.map(x=>x.d))},{p:'Which denominator makes the biggest pieces?',a:Math.min(...lay.map(x=>x.d))}];
+  else steps=[{p:`Find the LCM of ${[...new Set(lay.map(x=>x.d))].sort((a,b)=>a-b).join(', ')}`,a:M},...lay.map(x=>({p:`${x.s} = ${fr('?',M)}. What is the numerator?`,a:x.n*M/x.d}))];
+  return {ord:1,say:'The four jugs hold these amounts of juice, in litres.',ask:'Tap them in order from smallest to largest.',eq:lay.map(x=>x.s).join(' &nbsp; '),opts:lay.map(x=>({k:x.k,s:x.s})),ans:by.map(x=>x.k),steps,
+   hint:l===0?(sd?'The pieces are the same size, so more pieces means more juice.':'Each jug has the same number of pieces. A bigger denominator means smaller pieces.'):`Find the LCM of the denominators. Rename every fraction with that denominator, then compare the numerators.${l===2?' Look at the wholes too.':''}`,
+   sol:`${l===0?'':`LCM is ${M}: ${by.map(x=>fr(x.n*M/x.d,M)).join(' ')}<br>`}<b>${by.map(x=>x.s).join(' &lt; ')}</b>`}}},
+add:{name:'Add fractions',box:'Flour bin',icon:'🌾',
+ make(l){
+  const [a,b,c,d]=until(()=>{const x=prop(ri(2,l===0?6:9)),y=l===0?prop(x[1]*ri(2,3)):prop(ri(3,10));return [...x,...y]},([a,b,c,d])=>b!==d&&d<=12&&lcm(b,d)<=24&&(l===0?a*d+c*b<b*d:l===2||(lcm(b,d)>Math.max(b,d))));
+  const v=l===2?ri(1,3):0,w=l===2?ri(1,3):0,M=lcm(b,d),p=a*M/b,q=c*M/d,N=(v+w)*M+p+q;
+  return {say:`One bag has ${mx(v,a,b)} kg of flour. Another bag has ${mx(w,c,d)} kg.`,ask:'How much flour is there altogether, in kg? Simplify your answer.',eq:`${mx(v,a,b)} + ${mx(w,c,d)}`,data:ds(['Part 1','Part 2','Total'],[mx(v,a,b),mx(w,c,d),'?']),...answer(N,M),
+   hint:`Find the LCM of ${b} and ${d}. Rename both fractions, then add the numerators only.${l===2?' Add wholes to wholes and parts to parts. Regroup if the parts make more than 1.':''}`,
+   sol:`LCM ${M}: ${mx(v,p,M)} + ${mx(w,q,M)} = ${mx(v+w,p+q,M)}${red(p+q,M)[1]!==M||p+q>=M?` = <b>${show(N,M)}</b>`:''}`,
+   steps:[{p:`What is the LCM of ${b} and ${d}?`,a:M},...ren(a,b,M),...ren(c,d,M),...(l===2?[{p:`Wholes + wholes: ${v} + ${w}`,a:v+w}]:[]),{p:`Add the numerators: ${p} + ${q}`,a:p+q},...(p+q>M?[{p:`Regroup: ${fr(p+q,M)} = 1 whole and ${fr('?',M)}. What is the numerator?`,a:p+q-M}]:[]),...(p+q>M?simp(p+q-M,M):p+q<M?simp(p+q,M):[])]}}},
+sub:{name:'Subtract fractions',box:'Milk fridge',icon:'🥛',
+ make(l){
+  let v=0,w=0,a,b,c,d;
+  if(l===0)[a,b,c,d]=until(()=>{const y=prop(ri(2,6)),x=prop(y[1]*ri(2,3));return rng()<.5?[...x,...y]:[...y,...x]},([a,b,c,d])=>Math.max(b,d)<=12&&a*d>c*b);
+  else if(l===1&&rng()<.5){v=ri(2,5);[c,d]=prop(ri(3,9));a=0;b=1}
+  else if(l===1)[a,b,c,d]=until(()=>[...prop(ri(3,9)),...prop(ri(3,9))],([a,b,c,d])=>b!==d&&lcm(b,d)<=24&&lcm(b,d)>Math.max(b,d)&&a*d>c*b);
+  else{[a,b,c,d]=until(()=>[...prop(ri(2,8)),...prop(ri(2,8))],([a,b,c,d])=>b!==d&&lcm(b,d)<=24&&a*d<c*b);v=ri(3,6);w=ri(1,v-2)}
+  const M=lcm(b,d),n1=(v*b+a)*M/b,n2=(w*d+c)*M/d,N=n1-n2,top=mx(v,a,b),who=pick(['Huda','Omar','Mia','Sami']);
+  const st=[];if(a===0)st.push({p:`Write ${v} over 1, then rename it: ${fr(v,1)} = ${fr('?',d)}. What is the numerator?`,a:v*d});
+  else{st.push({p:`What is the LCM of ${b} and ${d}?`,a:M});if(l===2)st.push({p:`Rename and make improper: ${top} = ${mx(v,a*M/b,M)}. ${v} × ${M} + ${a*M/b}`,a:n1},{p:`${mx(w,c,d)} = ${mx(w,c*M/d,M)}. ${w} × ${M} + ${c*M/d}`,a:n2});else st.push(...ren(a,b,M),...ren(c,d,M))}
+  st.push({p:`Subtract the numerators: ${n1} − ${n2}`,a:N},...simp(N,M),...chg(N,M));
+  return {say:`The milk jug holds ${amt(v,a,b)}. ${who} uses ${amt(w,c,d)}.`,ask:'How much milk is left, in litres? Simplify your answer.',eq:`${top} − ${mx(w,c,d)}`,data:ds(['Total','Part used','Part left'],[top,mx(w,c,d),'?']),...answer(N,M),
+   hint:a===0?`Write the whole number over 1, then multiply top and bottom by ${d} so the pieces match.`:l===2?`Rename with the LCM of ${b} and ${d}. Change both mixed numbers to improper fractions, subtract, then change back.`:`Find the LCM of ${b} and ${d}. Rename both fractions, then subtract the numerators only.`,
+   sol:`${a?`LCM ${M}: `:''}${fr(n1,M)} − ${fr(n2,M)} = ${fr(N,M)}${back(N,M)}`,steps:st}}},
+mul:{name:'Multiply fractions',box:'Tray rack',icon:'🍪',
+ make(l){
+  if(l===0){const [a,b]=prop(ri(3,8)),n=until(()=>ri(2,6),n=>n*a%b);const N=n*a;
+   return {say:`Each tray of cookies needs ${fr(a,b)} kg of butter. The baker makes ${n} trays.`,ask:'How much butter is needed, in kg? Simplify your answer.',eq:`${n} × ${fr(a,b)}`,data:ds(['Each','No. of groups','Total'],[fr(a,b),n,'?']),...answer(N,b),
+    hint:`Write ${n} as ${fr(n,1)}. Then multiply top × top and bottom × bottom.`,sol:`${fr(n,1)} × ${fr(a,b)} = ${fr(N,b)}${back(N,b)}`,
+    steps:[{p:`Write ${n} as ${fr(n,1)}. Top × top: ${n} × ${a}`,a:N},{p:`Bottom × bottom: 1 × ${b}`,a:b},...simp(N,b),...chg(N,b)]}}
+  const [a,b]=prop(ri(2,l===1?8:5)),[c,d]=prop(ri(3,l===1?8:6)),w=l===2?ri(1,4):0,n=w*b+a,N=n*c,Q=b*d;if(Q>60)return TOP.mul.make(l);
+  return {say:l===1?`${fr(a,b)} of a tray of date cake is left. Mia packs ${fr(c,d)} of it.`:`A sack holds ${mx(w,a,b)} kg of sugar. The baker uses ${fr(c,d)} of it.`,ask:l===1?'What fraction of the whole tray does she pack? Simplify your answer.':'How much sugar is used, in kg? Simplify your answer.',eq:`${fr(c,d)} of ${mx(w,a,b)}`,data:ds(['Each','No. of groups','Total'],[mx(w,a,b),`${fr(c,d)} of it`,'?']),...answer(N,Q),
+   hint:`“Of” means multiply.${l===2?' Change the mixed number to an improper fraction first.':''} Then top × top, bottom × bottom, and simplify.`,sol:`${fr(c,d)} × ${fr(n,b)} = ${fr(N,Q)}${back(N,Q)}`,
+   steps:[...(l===2?[{p:`Make ${mx(w,a,b)} improper: ${w} × ${b} + ${a}`,a:n}]:[]),{p:`Top × top: ${c} × ${n}`,a:N},{p:`Bottom × bottom: ${d} × ${b}`,a:Q},...simp(N,Q),...chg(N,Q)]}}},
+div:{name:'Divide fractions',box:'Ribbon and cake box',icon:'🎀',
+ make(l){
+  let v=0,a,b,c,d,share=0;
+  if(l===0){[c,d]=prop(ri(2,8));if(rng()<.5)c=1;a=until(()=>ri(2,8),x=>x*d%c===0);b=1}
+  else if(l===1&&rng()<.5){share=1;[a,b]=prop(ri(3,8));c=ri(2,5);d=1}
+  else if(l===1)[a,b,c,d]=until(()=>[...prop(ri(2,8)),...prop(ri(3,12))],([a,b,c,d])=>b!==d&&a*d%(b*c)===0&&a*d>b*c);
+  else{[c,d]=prop(ri(3,8));const q=ri(2,8),r=red(q*c,d);[a,b]=r;if(b===1||a<b)return TOP.div.make(l);v=Math.floor(a/b);a=a%b}
+  const n=v*b+a,N=n*d,Q=b*c,T=b===1?String(n):mx(v,a,b),S2=d===1?String(c):fr(c,d);
+  return {say:share?`${T} of a cake is shared equally into ${c} boxes.`:`A ribbon is ${T} m long. It is cut into pieces ${S2} m long to tie the boxes.`,ask:share?'What fraction of the cake is in each box? Simplify your answer.':'How many pieces are there?',eq:`${T} ÷ ${S2}`,data:ds(['Each','No. of groups','Total'],share?['?',c,T]:[S2,'?',T]),...answer(N,Q),
+   hint:`You have the total, so divide.${l===2?' Make the mixed number improper first.':b===1||d===1?` Write the whole number over 1.`:''} Keep the first, change ÷ to ×, flip the second.`,
+   sol:`${fr(n,b)} ÷ ${fr(c,d)} = ${fr(n,b)} × ${fr(d,c)} = ${fr(N,Q)}${back(N,Q)}${Q===1?` = <b>${N}</b>`:''}`,
+   steps:[...(v?[{p:`Make ${T} improper: ${v} × ${b} + ${a}`,a:n}]:[]),{p:`Keep ${fr(n,b)}. Change ÷ to ×. Flip ${d===1?`${c}, which is ${fr(c,1)},`:fr(c,d)} to get ${fr('?',c)}. What goes on top?`,a:d},{p:`Top × top: ${n} × ${d}`,a:N},{p:`Bottom × bottom: ${b} × ${c}`,a:Q},...(red(N,Q)[1]===1?[{p:`${N} ÷ ${Q}`,a:N/Q}]:[...simp(N,Q),...chg(N,Q)])]}}}
+};
+const IDS=['eq','conv','cmp','add','sub','mul','div'];
+
+/* ---------- lesson pictures ---------- */
+function bar(n,k,lab,col='#e2725b',W=340){const w=W/n;let s=`<svg class="fig" width="${W+4}" height="58" viewBox="-2 -2 ${W+4} 58" role="img" aria-label="${k} of ${n} equal parts shaded">`;
+  for(let i=0;i<n;i++)s+=`<rect x="${i*w}" width="${w}" height="32" fill="${i<k?col:'#fff'}" stroke="#333" stroke-width="2"/>`;return s+`<text x="${W/2}" y="50" font-size="15" text-anchor="middle" fill="#333">${lab}</text></svg>`}
+const bars=(w,n,k)=>{const u=Math.min(110,340/(w+1)-8);let s=`<svg class="fig" width="350" height="40" viewBox="0 0 350 40" role="img" aria-label="${w} whole bars and ${k} of ${n} parts">`;for(let b=0;b<=w;b++)for(let i=0;i<n;i++)s+=`<rect x="${2+b*(u+8)+i*u/n}" y="3" width="${u/n}" height="32" fill="${b<w||i<k?'#e2725b':'#fff'}" stroke="#333" stroke-width="1.6"/>`;return s+'</svg>'};
+function grid(a,b,c,d){const W=220,H=150;let s=`<svg class="fig" width="${W+4}" height="${H+4}" viewBox="-2 -2 ${W+4} ${H+4}" role="img" aria-label="rectangle with ${a*c} of ${b*d} parts double shaded">`;for(let i=0;i<b;i++)for(let j=0;j<d;j++)s+=`<rect x="${i*W/b}" y="${j*H/d}" width="${W/b}" height="${H/d}" fill="${i<a&&j<c?'#c0452b':i<a?'#f6c5b8':'#fff'}" stroke="#333" stroke-width="2"/>`;return s+'</svg>'}
+const E=h=>`<div class="eq">${h}</div>`;
+const LESSON={
+eq:[['Same amount, new name',bar(2,1,'1 of 2 equal parts')+bar(4,2,'2 of 4 equal parts')+bar(8,4,'4 of 8 equal parts')+'<p>The shaded part is the same length every time. These are <b>equivalent fractions</b>.</p>'],
+ ['Multiply top and bottom',E(`${fr(3,4)} = ${fr('?',12)}`)+`<p class="big2">4 × <b>3</b> = 12, so do the same to the top: 3 × <b>3</b> = 9.</p>`+E(`${fr(3,4)} = ${fr(9,12)}`)+'<p>Whatever you multiply the bottom by, multiply the top by it too.</p>'],
+ ['Simplify with the HCF',E(`${fr(12,18)} = ?`)+`<p class="big2">Factors of 12: 1, 2, 3, 4, <b>6</b>, 12<br>Factors of 18: 1, 2, 3, <b>6</b>, 9, 18<br>The HCF is 6. Divide the top and the bottom by 6.</p>`+E(`${fr(12,18)} = ${fr(2,3)}`)]],
+conv:[['Two names for one amount',bars(2,4,3)+`<p>2 whole bars and 3 quarters: ${mx(2,3,4)}. Count every quarter and there are 11: ${fr(11,4)}. Both names are right.</p>`],
+ ['Mixed to improper: MAD',E(`${mx(3,2,5)} = ?`)+`<p class="big2"><b>M</b>ultiply: 3 × 5 = 15<br><b>A</b>dd: 15 + 2 = 17<br><b>D</b>enominator stays: 5</p>`+E(`${mx(3,2,5)} = ${fr(17,5)}`)],
+ ['Improper to mixed: divide',E(`${fr(17,4)} = ?`)+`<p class="big2">17 ÷ 4 = <b>4</b> remainder <b>1</b><br>The quotient is the whole number. The remainder is the new numerator. The denominator stays.</p>`+E(`${fr(17,4)} = ${mx(4,1,4)}`)]],
+cmp:[['Look at the pieces first',bar(4,3,'3 quarters')+bar(8,3,'3 eighths')+`<p>Same numerator: both have 3 pieces, but quarters are bigger pieces, so ${fr(3,4)} &gt; ${fr(3,8)}.</p><p>Same denominator: the pieces match, so more pieces is more. ${fr(5,8)} &gt; ${fr(3,8)}.</p>`],
+ ['Different pieces? Use the LCM',E(`${fr(3,4)} &nbsp;or&nbsp; ${fr(4,5)}`)+`<p class="big2">LCM of 4 and 5 is 20.<br>${fr(3,4)} = ${fr(15,20)} and ${fr(4,5)} = ${fr(16,20)}</p><p>Now the pieces match, so compare the numerators: 16 is more than 15.</p>`+E(`${fr(4,5)} &gt; ${fr(3,4)}`)],
+ ['More than one whole',E(`${mx(1,1,6)} &nbsp;or&nbsp; ${fr(5,4)}`)+`<p class="big2">Make both improper: ${fr(7,6)} and ${fr(5,4)}<br>LCM of 6 and 4 is 12: ${fr(14,12)} and ${fr(15,12)}</p>`+E(`${fr(5,4)} &gt; ${mx(1,1,6)}`)]],
+add:[['The pieces must match',bar(4,1,'1 quarter')+bar(6,1,'1 sixth')+'<p>These pieces are different sizes, so we cannot just count them. Cut both into twelfths.</p>'+bar(12,5,'3 twelfths + 2 twelfths = 5 twelfths')],
+ ['LCM, rename, add, simplify',E(`${fr(1,6)} + ${fr(3,4)}`)+`<p class="big2">LCM of 6 and 4 is 12.<br>Rename: ${fr(2,12)} + ${fr(9,12)}<br>Add the numerators only: 2 + 9 = 11</p>`+E(`= ${fr(11,12)}`)+'<p>The denominator stays, because the size of the pieces does not change.</p>'],
+ ['Mixed numbers: regroup',E(`${mx(2,3,4)} + ${mx(1,2,3)}`)+`<p class="big2">Rename: ${mx(2,9,12)} + ${mx(1,8,12)}<br>Wholes + wholes: 2 + 1 = 3<br>Parts + parts: ${fr(17,12)} = ${mx(1,5,12)}</p>`+E(`3 + ${mx(1,5,12)} = ${mx(4,5,12)}`)]],
+sub:[['Match the pieces, then take away',bar(6,5,'5 sixths')+bar(6,2,'1 third is the same as 2 sixths')+E(`${fr(5,6)} − ${fr(2,6)} = ${fr(3,6)} = ${fr(1,2)}`)],
+ ['Taking away from a whole number',E(`3 − ${fr(2,5)}`)+`<p class="big2">Write 3 over 1, then multiply by ${fr(5,5)}: ${fr(3,1)} × ${fr(5,5)} = ${fr(15,5)}<br>${fr(15,5)} − ${fr(2,5)} = ${fr(13,5)}</p>`+E(`= ${mx(2,3,5)}`)],
+ ['Mixed numbers: improper first',E(`${mx(4,1,4)} − ${mx(1,2,3)}`)+`<p class="big2">Rename with LCM 12: ${mx(4,3,12)} − ${mx(1,8,12)}<br>Make improper: ${fr(51,12)} − ${fr(20,12)} = ${fr(31,12)}</p>`+E(`= ${mx(2,7,12)}`)+'<p>There are not enough twelfths to take 8 from 3. Improper fractions always work.</p>']],
+mul:[['Equal groups',`<p class="big2">5 bottles each hold ${fr(3,4)} of a litre.</p>`+ds(['Each','No. of groups','Total'],[fr(3,4),5,'?'])+`<p class="big2">Write 5 over 1, then top × top and bottom × bottom:</p>`+E(`${fr(5,1)} × ${fr(3,4)} = ${fr(15,4)} = ${mx(3,3,4)}`)],
+ ['“Of” means multiply',E(`${fr(2,3)} of ${fr(3,4)}`)+grid(3,4,2,3)+`<p>The light part is ${fr(3,4)}. The dark part is ${fr(2,3)} of it: 6 of the 12 equal pieces.</p>`+E(`${fr(2,3)} × ${fr(3,4)} = ${fr(6,12)} = ${fr(1,2)}`)],
+ ['Mixed number? Improper first',E(`${fr(2,3)} of ${mx(4,1,2)}`)+`<p class="big2">Make it improper: ${mx(4,1,2)} = ${fr(9,2)}<br>Multiply: ${fr(2,3)} × ${fr(9,2)} = ${fr(18,6)}</p>`+E('= 3')]],
+div:[['How many fit?',bars(2,4,4)+`<p>How many quarters fit in 3 wholes? Each whole has 4 quarters, so there are 12.</p>`+E(`3 ÷ ${fr(1,4)} = 3 × 4 = 12`)+`<p>${fr(4,1)} is the <b>reciprocal</b> of ${fr(1,4)}: the fraction flipped.</p>`],
+ ['Keep, change, flip',E(`${fr(2,3)} ÷ ${fr(1,6)}`)+`<p class="big2"><b>Keep</b> the first: ${fr(2,3)}<br><b>Change</b> ÷ to ×<br><b>Flip</b> the second: ${fr(6,1)}</p>`+E(`${fr(2,3)} × ${fr(6,1)} = ${fr(12,3)} = 4`)+'<p>Only the second number is flipped.</p>'],
+ ['Mixed number? Improper first',`<p class="big2">${mx(4,1,2)} kg of rice goes into bags of ${fr(3,4)} kg.</p>`+ds(['Each','No. of groups','Total'],[fr(3,4),'?',mx(4,1,2)])+`<p class="big2">${fr(9,2)} ÷ ${fr(3,4)} = ${fr(9,2)} × ${fr(4,3)} = ${fr(36,6)} = 6 bags</p><p>Check: Each × No. of groups = Total.</p>`]]
+};
+
+/* ---------- timed fluency games ---------- */
+const SECS=[[180,'3 minutes'],[120,'2 minutes'],[90,'90 seconds']],BKEY='fractionBakery.times.v1';
+const uniq=(n,f,key)=>{const o=[],s=new Set();let g=0;while(o.length<n&&g++<9000){const x=f(o.length),k=key(x);if(x&&!s.has(k)){s.add(k);o.push(x)}}return o};
+const same2=(l)=>{                       // two proper fractions for quick sums
+  if(l===0){const b=ri(5,12);return until(()=>[ri(1,b-1),b,ri(1,b-1),b],([a,,c])=>a>c)}
+  return until(()=>[...prop(ri(2,8)),...prop(ri(2,8))],([a,b,c,d])=>b!==d&&a*d>c*b&&(l===2?b*d<=48:lcm(b,d)<=24));
+};
+const GAMES=[
+{id:'match',name:'Topping Match',icon:'🍓',col:'#a63d57',txt:'Pair each fraction with its simplest form',mode:'pairs',lv:['small numbers','bigger numbers','HCF up to 9'],head:'Match each fraction to its simplest form',
+ make:l=>[0,1].flatMap(()=>uniq(6,()=>{const [a,b]=prop([ri(2,6),ri(3,9),ri(5,12)][l]),k=[ri(2,4),ri(2,6),ri(4,9)][l];return {q:fr(a*k,b*k),a:fr(a,b),w:`Divide the top and bottom of ${fr(a*k,b*k)} by ${k}: <b>${fr(a,b)}</b>`}},x=>x.a))},
+{id:'sprint',name:'Pizza Sprint',icon:'🍕',col:'#b5532f',txt:'Change mixed numbers and improper fractions',mode:'type',lv:['mixed to improper','improper to mixed','both ways, bigger numbers'],
+ make:l=>uniq(12,()=>{const p=TOP.conv.make(l);return {q:p.eq,p,w:p.sol}},x=>x.q)},
+{id:'scales',name:'Baker’s Scales',icon:'⚖️',col:'#2f6d8c',txt:'Choose <, = or > to balance the scales',mode:'pick',c3:1,lv:['same top or same bottom','related denominators','unlike denominators'],
+ make:l=>uniq(12,i=>{const want=i%3;let x=until(()=>{
+   if(want===1){const [a,b]=prop(ri(2,[5,6,9][l])),k=ri(2,4);return rng()<.5?[a,b,a*k,b*k]:[a*k,b*k,a,b]}
+   if(l===0){if(rng()<.5){const b=ri(4,12);return [ri(1,b-1),b,ri(1,b-1),b]}const a=ri(1,4);return [a,ri(a+1,12),a,ri(a+1,12)]}
+   if(l===1){const [a,b]=prop(ri(2,6)),[c,d]=prop(b*ri(2,3));return rng()<.5?[a,b,c,d]:[c,d,a,b]}
+   return [...prop(ri(3,9)),...prop(ri(3,9))]},([a,b,c,d])=>(want===1||(want===0?a*d<c*b:a*d>c*b))&&(l<2||b!==d)&&b<=36&&d<=36);
+  const [a,b,c,d]=x,M=lcm(b,d),s=a*d<c*b?'<':a*d>c*b?'>':'=',h={'<':'&lt;','>':'&gt;','=':'='}[s];
+  return {q:`${fr(a,b)} <span style="color:#b8322f">☐</span> ${fr(c,d)}`,a:s,opts:['<','=','>'],v:[a,b,c,d],w:`${b===d?'The pieces match, so compare the numerators':a===c?'Same number of pieces. A smaller denominator means bigger pieces':`LCM ${M}: ${fr(a*M/b,M)} and ${fr(c*M/d,M)}`}. <b>${fr(a,b)} ${h} ${fr(c,d)}</b>`}},x=>x.q)},
+{id:'rush',name:'Cookie Rush',icon:'🍪',col:'#7a5a1e',txt:'Choose the right answer to each quick sum',mode:'pick',lv:['add and subtract, same denominator','add and subtract, LCM needed','multiply and divide'],
+ make:l=>uniq(12,i=>{const [a,b,c,d]=same2(l),op=l<2?'+−'[i%2]:'×÷'[i%2],M=lcm(b,d),p=a*M/b,q=c*M/d;
+  const R=op==='+'?[p+q,M]:op==='−'?[p-q,M]:op==='×'?[a*c,b*d]:[a*d,b*c];
+  const W=op==='+'?[[a+c,b+d],[p+q+1,M],[Math.abs(p-q)||1,M],[p+q,M+1]]:op==='−'?[[Math.abs(a-c)||1,Math.abs(b-d)||1],[p+q,M],[p-q+1,M],[a,d]]:op==='×'?[[a*d,b*c],[a+c,b+d],[a*c,M===b*d?b+d:M],[a*c+1,b*d]]:[[a*c,b*d],[b*c,a*d],[a+d,b+c],[a*d+1,b*c]];
+  const o=[R];for(const w of [...W,[R[0]+1,R[1]+1],[R[0]+2,R[1]],[R[0]+3,R[1]+2]])if(o.length<4&&w[0]>0&&w[1]>0&&!o.some(z=>z[0]*w[1]===w[0]*z[1]))o.push(w);
+  const e=op==='×'?`${fr(R[0],R[1])}`:op==='÷'?`${fr(a,b)} × ${fr(d,c)} = ${fr(R[0],R[1])}`:b===d?fr(R[0],R[1]):`${fr(p,M)} ${op} ${fr(q,M)} = ${fr(R[0],R[1])}`;
+  return {q:`${fr(a,b)} ${op} ${fr(c,d)} = ?`,a:show(...R),opts:shuffle(o).map(z=>show(...z)),w:`${fr(a,b)} ${op} ${fr(c,d)} = ${e}${back(...R)}`}},x=>x.q)}
+];
+
+/* ---------- the bakery ---------- */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const T=(x,y,s,txt,extra='')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="central" ${extra}>${txt}</text>`;
+const hot=(id,label,inner)=>`<g class="hot" data-h="${id}" tabindex="0" role="button" aria-label="${esc(label)}"><title>${esc(label)}</title>${inner}</g>`;
+const bx=(x,y,w,h,f,r=6,s='#3a241a')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="4"/>`;
+const pad=(x,y)=>`<path d="M ${x-12} ${y} v-12 a12 12 0 0 1 24 0 v12" fill="none" stroke="#333" stroke-width="6"/><rect x="${x-19}" y="${y-2}" width="38" height="31" rx="6" fill="#f2c14e" stroke="#333" stroke-width="3"/><circle cx="${x}" cy="${y+12}" r="4" fill="#333"/>`;
+const tick=(x,y)=>`<circle cx="${x}" cy="${y}" r="22" fill="#2f9e62" stroke="#fff" stroke-width="4"/><path d="M ${x-10} ${y} l7 8 l13 -16" fill="none" stroke="#fff" stroke-width="5"/>`;
+const sign=(x,y,w,t)=>`<rect x="${x-w/2}" y="${y}" width="${w}" height="34" rx="7" fill="#fff8e6" stroke="#3a241a" stroke-width="3"/>${T(x,y+18,18,t,'font-weight="800" fill="#3a241a"')}`;
+function room(){
+  let s='<rect width="1000" height="440" fill="#2d7d7a"/><rect y="250" width="1000" height="190" fill="#f6ead2"/>';
+  for(let y=250;y<440;y+=38)for(let x=(y-250)%76?-40:0;x<1000;x+=80)s+=`<rect x="${x}" y="${y}" width="78" height="36" fill="#fff" opacity=".45"/>`;
+  s+='<rect y="242" width="1000" height="12" fill="#c98b4b"/><rect y="440" width="1000" height="120" fill="#8b5636"/>';
+  for(let i=0;i<13;i++)for(let j=0;j<3;j++)if((i+j)%2)s+=`<rect x="${i*80-20}" y="${440+j*40}" width="80" height="40" fill="#a86c47"/>`;
+  return s+'<rect y="432" width="1000" height="12" fill="#5a3522"/>';
+}
+const lamp=x=>`<path d="M${x} 0v44" stroke="#222" stroke-width="3"/><path d="M${x-40} 82q4 -40 40 -40t40 40z" fill="#e2725b"/><ellipse cx="${x}" cy="84" rx="18" ry="7" fill="#fff6c8"/>`;
+const PROP={
+conv:o=>`<path d="M80 440V270a130 130 0 0 1 260 0V440z" fill="#b5553a" stroke="#3a241a" stroke-width="5"/><path d="M190 140V40h44v100" fill="#8f4029" stroke="#3a241a" stroke-width="4"/>${[0,1,2,3,4,5].map(i=>`<path d="M${92+i*6} ${420-i*34}h${i%2?40:28}M${290-i*3} ${410-i*34}h32" stroke="#8f4029" stroke-width="5"/>`).join('')}<path d="M130 400V300a80 80 0 0 1 160 0V400z" fill="#1c1210" stroke="#3a241a" stroke-width="5"/>${o?`<ellipse cx="210" cy="372" rx="62" ry="20" fill="#f3c969" stroke="#a8662a" stroke-width="5"/><circle cx="190" cy="368" r="6" fill="#c0392b"/><circle cx="222" cy="376" r="6" fill="#c0392b"/><circle cx="232" cy="364" r="5" fill="#c0392b"/>`:`<path d="M160 392q-8 -40 18 -62q0 24 16 30q2 -34 24 -52q-2 34 18 46q10 -8 8 -22q22 34 4 60z" fill="#f7a13d"/><path d="M186 392q-4 -22 14 -36q2 18 14 20q6 -6 6 -12q12 18 2 28z" fill="#ffe08a"/>`}`,
+sub:o=>`${bx(650,100,190,340,'#dfe9ee',16)}<path d="M652 220h186" stroke="#3a241a" stroke-width="4"/>${o?`<rect x="664" y="232" width="162" height="194" fill="#fffbe0"/><path d="M664 330h162" stroke="#b9c7cd" stroke-width="5"/>${bx(690,262,34,66,'#fff',5)}${bx(740,262,34,66,'#fff',5)}<path d="M690 290h34M740 290h34" stroke="#4a90d9" stroke-width="10"/>${T(740,380,46,'🥚')}`:'<rect x="668" y="130" width="10" height="60" rx="5" fill="#6d7f88"/><rect x="668" y="240" width="10" height="90" rx="5" fill="#6d7f88"/>'}<path d="M824 116v308" stroke="#fff" stroke-width="6" opacity=".8"/>`,
+eq:o=>`${bx(70,200,260,240,'#b97a44',8)}${[0,1,2].map(r=>[0,1,2].map(c=>`${bx(84+c*80,216+r*72,72,60,o&&r===1&&c===1?'#2a170d':'#d39a60',5)}${o&&r===1&&c===1?'':`<circle cx="${120+c*80}" cy="${246+r*72}" r="7" fill="#3a241a"/>`}`).join('')).join('')}${T(110,178,38,'🌶️')}${T(200,176,40,'🧂')}${T(290,178,38,'🌿')}`,
+cmp:o=>`${bx(620,130,280,310,'#8a5a34',8)}${bx(636,146,248,200,o?'#fff3cf':'#cfe6ea',4)}<path d="M760 146v200" stroke="#3a241a" stroke-width="${o?0:5}"/>${[[660,.75],[716,.4],[776,.9],[832,.55]].map(([x,h],i)=>`<path d="M${x-16} 240h36l-4 92h-28z" fill="#fff" stroke="#3a241a" stroke-width="3"/><path d="M${x-13} ${332-88*h}h30l-3 ${88*h-2}h-24z" fill="${['#f39c3d','#d94f6b','#8fbf3f','#f3c63d'][i]}"/><path d="M${x+20} 258q16 14 -2 44" fill="none" stroke="#3a241a" stroke-width="4"/>`).join('')}${bx(636,360,118,66,'#a86c3e',4)}${bx(766,360,118,66,'#a86c3e',4)}`,
+add:o=>`<path d="M80 250q100 -34 220 0l-14 190H94z" fill="#e8d3a8" stroke="#3a241a" stroke-width="5"/>${T(190,320,30,'FLOUR','font-weight="900" fill="#8a5a34"')}<path d="M118 372q72 20 146 0" fill="none" stroke="#8a5a34" stroke-width="5"/>${o?'<ellipse cx="190" cy="246" rx="102" ry="22" fill="#fff" stroke="#3a241a" stroke-width="4"/><path d="M170 240q20 -42 44 0" fill="#fff"/>':'<ellipse cx="190" cy="244" rx="112" ry="24" fill="#9a6436" stroke="#3a241a" stroke-width="5"/><rect x="172" y="212" width="36" height="16" rx="7" fill="#3a241a"/>'}`,
+mul:o=>`<path d="M640 110V430M880 110V430" stroke="#6d7f88" stroke-width="12"/><circle cx="640" cy="436" r="11" fill="#222"/><circle cx="880" cy="436" r="11" fill="#222"/>${[140,215,290,365].map((y,r)=>`<rect x="634" y="${y+38}" width="252" height="12" rx="4" fill="#aab8bf" stroke="#3a241a" stroke-width="3"/>${[0,1,2,3,4].map(i=>o||r<3?`<circle cx="${672+i*44}" cy="${y+24}" r="16" fill="#c98b4b" stroke="#7a4a22" stroke-width="3"/><circle cx="${667+i*44}" cy="${y+20}" r="3" fill="#4a2a14"/><circle cx="${678+i*44}" cy="${y+27}" r="3" fill="#4a2a14"/>`:'').join('')}`).join('')}`,
+div:o=>`<rect x="60" y="330" width="330" height="18" rx="4" fill="#6b4a2b"/><path d="M82 348v92M368 348v92" stroke="#553a21" stroke-width="14"/>${o?`${bx(120,240,190,90,'#f4a6b7',4)}<path d="M120 240l-26 -46h190l26 46z" fill="#ffd3dc" stroke="#3a241a" stroke-width="4"/>${T(215,262,58,'🎂')}`:`${bx(120,220,190,110,'#f4a6b7',4)}<path d="M215 220v110M120 274h190" stroke="#c0334f" stroke-width="16"/><path d="M215 222q-54 -46 -58 -8q4 20 58 8q54 -46 58 -8q-4 20 -58 8z" fill="#e2506c" stroke="#8f1f38" stroke-width="4"/>`}<circle cx="350" cy="306" r="23" fill="#c0334f" stroke="#8f1f38" stroke-width="4"/><circle cx="350" cy="306" r="8" fill="#fff8e6"/>`
+};
+const PAD={conv:[210,330],sub:[745,210],eq:[200,318],cmp:[760,300],add:[190,390],mul:[760,392],div:[215,262]},SGN={conv:[210,452],sub:[745,452],eq:[200,452],cmp:[760,452],add:[190,452],mul:[760,452],div:[225,452]};
+const WALLT=[['door'],['conv','sub'],['eq','cmp'],['add','mul'],['div','book']],WALLS=['The door','Pizza corner','Spice corner','Baking corner','Packing corner'];
+function thing(id,S){const o=S.solved[id],L=S.letters[IDS.indexOf(id)];return hot(id,`${TOP[id].box}: ${TOP[id].name}${o?', open':', locked'}`,`<rect x="${SGN[id][0]-145}" y="100" width="290" height="390" fill="transparent"/>${PROP[id](o)}${o?tick(...(id==='div'?[300,222]:id==='sub'?[815,126]:id==='cmp'?[880,150]:PAD[id])):pad(...PAD[id])}${sign(...SGN[id],230,TOP[id].name)}`)}
+function drawWall(S,i){
+  let s=room();
+  if(i===0){const o=S.escaped;s+=lamp(180)+lamp(820);
+    s+=`<rect x="90" y="140" width="180" height="96" fill="#fff8e6" stroke="#3a241a" stroke-width="6"/>${T(180,176,28,'Fraction','font-weight="900" fill="#b5553a"')}${T(180,208,28,'Bakery','font-weight="900" fill="#b5553a"')}<rect x="60" y="330" width="250" height="110" rx="8" fill="#fff" stroke="#3a241a" stroke-width="5"/><rect x="72" y="342" width="226" height="56" fill="#d9eef0"/>${T(110,376,40,'🥐')}${T(185,376,40,'🍩')}${T(258,376,40,'🧁')}<rect x="730" y="310" width="210" height="16" fill="#6b4a2b"/>${T(780,282,48,'🍞')}${T(840,282,48,'🥖')}${T(900,282,48,'🥨')}`;
+    s+=hot('door','Exit door',`${bx(390,90,220,350,'#3a241a',10)}${o?`<rect x="402" y="102" width="196" height="334" fill="#ffe9a6"/><path d="M402 102l-70 -28v392l70 -30z" fill="#a3542f" stroke="#3a241a" stroke-width="4"/>${T(505,260,38,'EXIT','font-weight="900" fill="#7a4a12"')}`:`<rect x="402" y="102" width="196" height="334" rx="6" fill="#b5553a"/><rect x="426" y="126" width="148" height="110" rx="6" fill="#bfe3ea" stroke="#3a241a" stroke-width="4"/>${T(500,182,24,'CLOSED','font-weight="900" fill="#3a241a"')}<rect x="426" y="330" width="148" height="86" rx="6" fill="none" stroke="#8f4029" stroke-width="6"/><rect x="418" y="258" width="164" height="50" rx="8" fill="#222" stroke="#f2c14e" stroke-width="4"/>${[0,1,2,3,4,5,6].map(k=>`<rect x="${427+k*21}" y="268" width="18" height="30" rx="3" fill="#fff8e6"/>${T(436+k*21,284,16,S.found.length>k?'•':'?','font-weight="900" fill="#3a241a"')}`).join('')}`}`)}
+  else for(const id of WALLT[i])if(id!=='book')s+=thing(id,S);
+  if(i===1)s+=lamp(500);
+  if(i===2)s+=lamp(480);
+  if(i===3){s+=lamp(470);if(!S.glove)s+=hot('glove','Oven glove',`<path d="M470 236h60" stroke="#3a241a" stroke-width="8"/><circle cx="500" cy="286" r="46" fill="#fff" opacity=".35" class="sparkle"/>${T(500,288,70,'🧤')}`)}
+  if(i===4)s+=lamp(520)+hot('book','Lesson book',`<rect x="610" y="170" width="300" height="320" fill="transparent"/><path d="M650 440l40 -120h140l40 120" fill="none" stroke="#6b4a2b" stroke-width="14"/><path d="M620 320q70 -34 140 0q70 -34 140 0V200q-70 -34 -140 0q-70 -34 -140 0z" fill="#fff8e6" stroke="#3a241a" stroke-width="5"/><path d="M760 200v120" stroke="#3a241a" stroke-width="4"/>${T(690,250,30,'½ + ¼','font-weight="800" fill="#b5553a"')}<path d="M785 226h86M785 248h86M785 270h60" stroke="#8a6b52" stroke-width="5"/>${sign(760,452,230,'Lesson book')}`);
+  return `<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" font-family="Trebuchet MS,Segoe UI,sans-serif">${s}</svg>`;
+}
+
+/* ---------- settings ---------- */
+const TEACHER_PIN='2026';
+const LV=[['Ready','Smaller numbers. A good place to start.'],['Steady','Different denominators and two-step answers.'],['Go','Mixed numbers and bigger numbers.']];
+const WORDS=[['QUARTER','One of four equal parts of a whole'],['PRODUCT','The answer when you multiply'],['DIVISOR','The number you divide by'],['SEVENTH','One of seven equal parts of a whole'],['EIGHTHS','The pieces you get when a whole is cut into eight equal parts']];
+const KEY='fractionBakery.v1';
+const $=q=>document.querySelector(q);
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}};
+let S=null,cur=null,ent=null,les=null;
+const seed=()=>{rng=seedRng(Date.now()^Math.floor(Math.random()*1e9))};
+const keep=()=>store.set(S);
+
+/* ---------- start page ---------- */
+const demo={solved:{},letters:[],found:[],escaped:false,glove:false};
+const topicBtns=()=>IDS.map(id=>`<button data-t="${id}">${TOP[id].icon} ${TOP[id].name}</button>`).join('');
+function home(){
+  fStop();$('#flu').classList.add('hidden');fCards();
+  $('#hub').classList.remove('hidden');$('#game').classList.add('hidden');closeModal();
+  $('#poster').innerHTML=drawWall(demo,0).replace('<svg','<svg class="poster" aria-hidden="true" style="pointer-events:none"').replace(/class="hot" data-h="door" tabindex="0" role="button"/g,'');
+  const o=store.get();$('#cont').innerHTML=o&&!o.escaped?`<button class="btn gold" id="contBtn">▶ Carry on with your ${LV[o.l][0]} game</button>`:'';
+  if($('#contBtn'))$('#contBtn').onclick=()=>{S=o;enter()};
+  $('#lv').innerHTML=LV.map((x,i)=>`<button data-l="${i}"><b>${x[0]}</b>${x[1]}</button>`).join('');
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(+b.dataset.l));
+  $('#tops').innerHTML=topicBtns();document.querySelectorAll('#tops [data-t]').forEach(b=>b.onclick=()=>lesson(b.dataset.t,0));
+}
+function start(l){
+  seed();const [word,clue]=pick(WORDS),P={};IDS.forEach(id=>P[id]=TOP[id].make(l));
+  S={l,P,word,clue,letters:shuffle([...word]),solved:{},found:[],wrong:{},learnt:{},glove:false,wall:0,escaped:false};
+  keep();enter();
+  modal(`<h2>The door has locked!</h2><p>You were tasting cookies when the bakery door clicked shut. The baker hid <b>seven letters</b> behind seven fraction locks.</p><p>Turn with ◀ and ▶ to see every corner. Click a lock to open it. Then spell the secret word at the door.</p><div class="hintbox">Stuck? Every lock has a hint, and a <b>Teach me</b> button that shows you how.</div><div class="row"><button class="btn gold" onclick="closeModal()">Look around</button></div>`);
+}
+function enter(){$('#hub').classList.add('hidden');$('#game').classList.remove('hidden');$('#roomTitle').innerHTML=`Fraction Bakery Escape<small>${LV[S.l][0]}</small>`;render();scrollTo(0,0)}
+function render(){
+  $('#svgWrap').innerHTML=drawWall(S,S.wall);$('#wallName').textContent=WALLS[S.wall];
+  $('#itemSlot').className='slot let'+(S.glove?' full':'');$('#itemSlot').textContent=S.glove?'🧤':'';
+  $('#letters').innerHTML=S.letters.map((_,i)=>`<span class="slot let${S.found[i]?' full':''}">${S.found[i]||''}</span>`).join('');
+}
+function turn(d){S.wall=(S.wall+d+5)%5;render();keep()}
+
+/* ---------- window, message, number entry ---------- */
+function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),2800)}
+function modal(h){$('#toast').classList.add('hidden');$('#modal').innerHTML=`<button class="x" aria-label="Close" onclick="closeModal()">✕</button>`+h;$('#ov').classList.remove('hidden');$('#modal').scrollTop=0;document.onkeydown=e=>{if(e.key==='Escape')closeModal()}}
+function closeModal(){$('#ov').classList.add('hidden');ent=null;document.onkeydown=roomKeys}
+function roomKeys(e){if($('#game').classList.contains('hidden')||!$('#ov').classList.contains('hidden'))return;if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1)}
+const setMsg=(t,bad)=>{const m=$('#msg');m.innerHTML=t;m.className='msg '+(bad?'bad':'ok')};
+const LAB={w:'whole number',n:'numerator',d:'denominator'};
+function entry(f,go){ent={f:[...f],v:f.length===1?['']:[...f].map(()=>''),i:0,go};return `<div class="fin" id="fin"></div><div class="pad">${['7','8','9','4','5','6','1','2','3',f.length>1?'next':'','0','del'].map(k=>k?`<button onclick="pk('${k}')" aria-label="${k==='del'?'Delete':k==='next'?'Next box':k}">${k==='del'?'⌫':k==='next'?'⇥':k}</button>`:'<span></span>').join('')}</div><button class="goKey" onclick="pk('go')">Check</button>`}
+function drawEnt(){
+  const b=i=>`<button onclick="ent.i=${i};drawEnt()" class="${i===ent.i?'cur':''}" aria-label="${ent.f.length>1?LAB[ent.f[i]]:'answer'}: ${ent.v[i]||'empty'}">${ent.v[i]||''}</button>`,L=ent.f.length;
+  $('#fin').innerHTML=L===1?b(0):`${L===3?`<div>${b(0)}<small>whole</small></div>`:''}<div class="st">${b(L-2)}<i></i>${b(L-1)}</div>`;
+  document.onkeydown=e=>{if(e.key==='Escape')return F?0:closeModal();if(/^\d$/.test(e.key))pk(e.key);else if(e.key==='Backspace')pk('del');else if(e.key==='Enter'){e.preventDefault();pk('go')}else if(['/',' ','ArrowDown','ArrowRight'].includes(e.key)){e.preventDefault();pk('next')}};
+}
+function pk(k){
+  if(!ent)return;const L=ent.v.length;
+  if(k==='go'){if(ent.v.some(x=>x==='')){ent.i=ent.v.indexOf('');drawEnt();return setMsg(L>1?`Fill in the ${LAB[ent.f[ent.i]]}.`:'Type an answer first.',1)}return ent.go(ent.v.map(Number))}
+  if(k==='next')ent.i=(ent.i+1)%L;else if(k==='del'){if(ent.v[ent.i])ent.v[ent.i]=ent.v[ent.i].slice(0,-1);else if(ent.i)ent.i--}else if(ent.v[ent.i].length<4)ent.v[ent.i]+=k;
+  drawEnt();
+}
+function clearEnt(){if(ent){ent.v=ent.v.map(()=>'');ent.i=0;if($('#fin'))drawEnt()}}
+/* right, equal but not finished, or wrong */
+function judge(p,v){
+  if(v.every((x,i)=>x===p.ans[i]))return 'ok';if(v.length===1)return 'no';
+  const N=(a)=>{const d=a[a.length-1],n=a[a.length-2]+(a.length===3?a[0]*d:0);return [n,d]},[a,b]=N(v),[c,d]=N(p.ans);
+  return b>0&&a*d===c*b?'equal':'no';
+}
+
+/* ---------- locks ---------- */
+function clickHot(h){
+  if(h==='door')return door();if(h==='book')return lessons();
+  if(h==='glove'){S.glove=true;keep();render();return toast('🧤 You picked up the oven glove!')}
+  if(h==='conv'&&!S.glove&&!S.solved.conv)return modal(`<h2>The pizza oven is burning hot</h2><p>You need something to protect your hand. Look around the other corners of the bakery.</p><div class="row"><button class="btn gold" onclick="closeModal()">Keep looking</button></div>`);
+  lock(h);
+}
+const HELP=['? Check your computation and try again.','EST: is your answer about the right size?','→ Say each step out loud, then try again.','★ Try another strategy.'];
+function lock(id){
+  const p=S.P[id],t=TOP[id];cur=id;
+  if(S.solved[id])return modal(`<h2>${t.box}: open</h2><p>${p.say}</p><div class="sol">${p.sol}</div><div class="row"><button class="btn" onclick="lesson('${id}',0)">📖 See the lesson</button></div>`);
+  const body=p.ord?`<div class="slots" id="slots">${'<div></div>'.repeat(4)}</div><div class="opts" id="opts">${p.opts.map(o=>`<button data-k="${o.k}" aria-label="Jug ${o.k}">${o.s}</button>`).join('')}</div><div class="row"><button class="btn" onclick="ordReset()">↺ Start again</button></div>`:entry(p.f,v=>tryLock(v));
+  modal(`<h2>${t.icon} ${t.box}</h2><p style="margin:4px 0">${p.say} <b>${p.ask}</b></p>${p.data||''}${p.ord?'':E(p.eq)}<div class="row"><button class="btn" id="hintBtn">💡 Hint</button><button class="btn" onclick="teachMe()">📖 Teach me</button></div><div id="hintArea"></div>${body}<div class="msg" id="msg" role="status"></div>`);
+  $('#hintBtn').onclick=()=>{$('#hintArea').innerHTML=`<div class="hintbox">${p.hint}</div>`;$('#hintArea').scrollIntoView({block:'nearest'})};
+  if(p.ord){S.o=[];document.querySelectorAll('#opts button').forEach(b=>b.onclick=()=>{S.o.push(b.dataset.k);b.disabled=true;ordDraw();if(S.o.length===4)tryLock(S.o)});ordDraw()}else drawEnt();
+}
+function ordDraw(){document.querySelectorAll('#slots div').forEach((d,i)=>{const o=S.P[cur].opts.find(x=>x.k===S.o[i]);d.innerHTML=o?o.s:'';d.style.fontSize='19px';d.className=i===S.o.length?'cur':''})}
+function ordReset(){S.o=[];document.querySelectorAll('#opts button').forEach(b=>b.disabled=false);ordDraw()}
+function teachMe(){S.learnt[cur]=1;keep();lesson(cur,0,cur)}
+function tryLock(v){
+  const id=cur,p=S.P[id],r=p.ord?(v.join('')===p.ans.join('')?'ok':'no'):judge(p,v);
+  if(r==='ok'){S.solved[id]=1;S.found.push(S.letters[S.found.length]);keep();render();
+    return modal(`<h2>🔓 ${TOP[id].box} is open!</h2><div class="sol big2">${p.sol}</div><p class="center">You found a letter:</p><div class="center" style="font-size:60px;font-weight:900">${S.found[S.found.length-1]}</div><div class="row"><button class="btn gold" onclick="closeModal()">${S.found.length===7?'Go to the door':'Keep exploring'}</button></div>`)}
+  if(r==='equal')return setMsg(p.exact?`That is the same amount. Now write it as ${p.want}.`:'That is the same amount! Now write it in its simplest form.',0);
+  const n=S.wrong[id]=(S.wrong[id]||0)+1;keep();const md=$('#modal');md.classList.remove('shake');void md.offsetWidth;md.classList.add('shake');
+  setMsg(HELP[(n-1)%4],1);if(p.ord)setTimeout(()=>{if($('#slots')&&cur===id)ordReset()},700);else clearEnt();
+  if(n>=2)$('#hintArea').innerHTML=`<div class="teach"><b>Would you like to see how this works?</b><div class="row"><button class="btn gold" onclick="teachMe()">📖 Teach me ${TOP[id].name.toLowerCase()}</button></div></div>`,$('#hintArea').scrollIntoView({block:'nearest'});
+}
+
+/* ---------- lessons: see it, then do one together ---------- */
+function lessons(){modal(`<h2>📖 Lesson book</h2><p>Pick a skill. You will see the method, then do one step by step.</p><div class="tops">${topicBtns()}</div>`);document.querySelectorAll('.modal [data-t]').forEach(b=>b.onclick=()=>lesson(b.dataset.t,0))}
+function lesson(id,i,ret){
+  const L=LESSON[id],lvl=ret&&S?S.l:S&&!$('#game').classList.contains('hidden')?S.l:0;
+  les={id,i,ret,lvl};const dots=`<div class="dots" aria-label="Step ${i+1} of 4">${[0,1,2,3].map(k=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`;
+  if(i<3)return modal(`${dots}<h2>${L[i][0]}</h2>${L[i][1]}<div class="row">${i?`<button class="btn" onclick="lesson('${id}',${i-1},les.ret)">◀ Back</button>`:''}<button class="btn gold" onclick="lesson('${id}',${i+1},les.ret)">${i===2?'Do one together':'Next'} ▶</button></div>`);
+  if(!S||$('#game').classList.contains('hidden'))seed();
+  les.p=TOP[id].make(lvl);les.k=0;les.dots=dots;together();
+}
+function together(){
+  const {p,k,dots}=les,done=p.steps.slice(0,k).map(s=>`<li>${s.p} → <b>${s.a}</b></li>`).join(''),top=`${dots}<h2>Do one together</h2><p style="margin:4px 0">${p.say} <b>${p.ask}</b></p>${E(p.eq)}<ul class="stepsl">${done}`;
+  if(k===p.steps.length)return modal(`${top}</ul><div class="sol big2">${p.sol}</div><p class="center"><b>You did every step.</b></p><div class="row"><button class="btn" onclick="lesson(les.id,3,les.ret)">Another one</button>${les.ret?`<button class="btn gold" onclick="lock('${les.ret}')">Back to the lock ▶</button>`:'<button class="btn gold" onclick="closeModal()">Done</button>'}</div>`);
+  modal(`${top}<li class="now">${p.steps[k].p}</li></ul>${entry('n',v=>stepGo(v[0]))}<div class="msg" id="msg" role="status"></div><div class="row"><button class="btn" onclick="stepShow()">Show me this step</button></div>`);drawEnt();
+  $('.stepsl .now').scrollIntoView({block:'nearest'});
+}
+function stepGo(v){const a=les.p.steps[les.k].a;if(v===a){les.k++;return together()}clearEnt();setMsg('Not yet. Try this step again, or ask to see it.',1)}
+function stepShow(){setMsg(`The answer to this step is <b>${les.p.steps[les.k].a}</b>. Type it in to carry on.`,0)}
+
+/* ---------- door ---------- */
+let sp=[];
+function door(){
+  if(S.escaped)return finish();
+  if(S.found.length<7)return modal(`<h2>The letter lock</h2><p>The door needs a seven-letter word. Open every lock in the bakery to collect the letters.</p><div class="q"><b>Clue:</b> ${S.clue}.</div><p class="center" style="font-size:28px;font-weight:900;letter-spacing:8px">${S.found.join('')||'No letters yet'}</p><div class="row"><button class="btn gold" onclick="closeModal()">Keep exploring</button></div>`);
+  sp=[];modal(`<h2>The letter lock</h2><div class="q"><b>Clue:</b> ${S.clue}.</div><div class="slots" id="slots">${'<div></div>'.repeat(7)}</div><div class="opts" id="opts">${S.letters.map((c,i)=>`<button data-i="${i}" style="font-size:24px;min-width:52px">${c}</button>`).join('')}</div><div class="row"><button class="btn" onclick="spUndo()">⌫ Undo</button><button class="btn" onclick="spReset()">↺ Start again</button></div><div class="msg" id="msg" role="status"></div>`);
+  document.querySelectorAll('#opts button').forEach(b=>b.onclick=()=>spAdd(+b.dataset.i));spDraw();
+  document.onkeydown=e=>{if(e.key==='Escape')return closeModal();if(e.key==='Backspace')return spUndo();const i=S.letters.findIndex((c,k)=>c===e.key.toUpperCase()&&!sp.includes(k));if(i>=0)spAdd(i)};
+}
+function spDraw(){document.querySelectorAll('#slots div').forEach((d,i)=>{d.textContent=S.letters[sp[i]]||'';d.className=i===sp.length?'cur':''});document.querySelectorAll('#opts button').forEach((b,i)=>b.disabled=sp.includes(i))}
+function spAdd(i){if(sp.length>6)return;sp.push(i);spDraw();if(sp.length===7){if(sp.map(k=>S.letters[k]).join('')===S.word){S.escaped=true;S.wall=0;keep();closeModal();render();setTimeout(finish,900)}else setMsg('Not that word yet. Read the clue again and undo a few letters.',1)}}
+function spUndo(){sp.pop();setMsg('',0);spDraw()}
+function spReset(){sp=[];setMsg('',0);spDraw()}
+function finish(){
+  const again=IDS.filter(id=>S.learnt[id]||(S.wrong[id]||0)>1),nx=S.l<2?S.l+1:null;
+  modal(`<div class="center" style="font-size:56px">🥐</div><h2 class="center">You escaped the bakery!</h2><p class="center">The secret word was <b>${S.word}</b>.</p>
+  ${again.length?`<div class="q"><b>Worth another look:</b> ${again.map(id=>TOP[id].name.toLowerCase()).join(', ')}.</div>`:''}
+  <div class="hintbox"><b>Reflect in your notebook:</b> Which lock was the trickiest? What strategy helped you open it?</div>
+  <div class="row"><button class="btn" onclick="start(S.l)">↻ Same level, new numbers</button>${nx!==null?`<button class="btn" onclick="start(${nx})">Try ${LV[nx][0]}</button>`:''}${again.length?`<button class="btn gold" onclick="lesson('${again[0]}',0)">📖 Practise ${TOP[again[0]].name.toLowerCase()}</button>`:'<button class="btn gold" onclick="home()">Start page</button>'}</div>`);
+}
+
+/* ---------- teacher ---------- */
+function teacher(){
+  modal(`<h2>🔑 Teacher answers</h2><p>Enter the teacher PIN to see the answers for the game on this screen.</p><div class="center"><input class="pin" id="pin" aria-label="Teacher PIN" type="password" inputmode="numeric" maxlength="4" autocomplete="off"> <button class="btn gold" id="pinGo">Enter</button></div><div class="msg" id="msg" role="status"></div>`);
+  const go=()=>{if($('#pin').value!==TEACHER_PIN)return setMsg('Wrong PIN.',1);
+    modal(`<h2>🔑 Answers for this game</h2><table class="key">${IDS.map(id=>`<tr><td><b>${TOP[id].box}</b><br>${S.P[id].eq}</td><td>${S.P[id].sol}<br><small>${S.solved[id]?'Open':'Locked'} · wrong tries: ${S.wrong[id]||0}${S.learnt[id]?' · used the lesson':''}</small></td></tr>`).join('')}<tr><td><b>Door</b></td><td><b>${S.word}</b></td></tr></table><p><small>The numbers change with every new game.</small></p>`)};
+  $('#pinGo').onclick=go;$('#pin').onkeydown=e=>{if(e.key==='Enter')go()};$('#pin').focus();
+}
+$('#navL').onclick=()=>turn(-1);$('#navR').onclick=()=>turn(1);$('#backBtn').onclick=home;$('#lessonBtn').onclick=lessons;$('#teachBtn').onclick=teacher;
+$('#svgWrap').addEventListener('click',e=>{const g=e.target.closest('.hot');if(g)clickHot(g.dataset.h)});
+$('#svgWrap').addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.hot');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();clickHot(g.dataset.h)}});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
+document.onkeydown=roomKeys;
+/* ---------- playing a timed game ---------- */
+let F=null;
+const best={get(){try{return JSON.parse(localStorage.getItem(BKEY))||{}}catch(e){return {}}},set(v){try{localStorage.setItem(BKEY,JSON.stringify(v))}catch(e){}}};
+const mmss=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+function fStop(){if(F){clearInterval(F.tk);F.over=true}F=null}
+function fCards(){const b=best.get();$('#timed').innerHTML=GAMES.map(g=>`<button class="tg" data-g="${g.id}" style="background:${g.col}"><span class="ic">${g.icon}</span><b>${g.name}</b><span>${esc(g.txt)}</span><small>${b[g.id]?`Fastest finish ${mmss(b[g.id])}`:'⏱ Timed'}</small></button>`).join('');
+  document.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>fIntro(x.dataset.g))}
+function fIntro(id){const g=GAMES.find(x=>x.id===id);
+  modal(`<h2>${g.icon} ${g.name}</h2><p>${{pairs:'Tap a card on the left, then its partner on the right.',type:'Type each answer.',pick:'Choose the right answer.'}[g.mode]} Fill the tray with 12 cookies before the time runs out. If you slip, the clock stops while you read why.</p><div class="lv">${LV.map((x,i)=>`<button data-fl="${i}"><b>${x[0]}</b>${SECS[i][1]}<br>${g.lv[i]}</button>`).join('')}</div>`);
+  document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>fStart(g,+b.dataset.fl))}
+function fStart(g,l){
+  fStop();seed();const m=g.make(l),items=g.mode==='pairs'?m:shuffle(m);
+  F={g,l,items,queue:items.map((_,i)=>i),done:new Set(),miss:new Set(),left:SECS[l][0]*1000,last:performance.now(),pause:false,over:false,board:0,sel:null};
+  closeModal();$('#hub').classList.add('hidden');$('#flu').classList.remove('hidden');
+  $('#fTitle').innerHTML=`${g.icon} ${g.name}<small>${LV[l][0]} · ${g.lv[l]}</small>`;F.tk=setInterval(fTick,100);fDraw();fBars();scrollTo(0,0);
+}
+function fTick(){const n=performance.now(),d=n-F.last;F.last=n;if(F.pause||F.over)return;F.left-=d;if(F.left<=0){F.left=0;return fEnd(false)}fBars()}
+function fBars(){const T=SECS[F.l][0]*1000,c=$('#fClock');c.firstElementChild.style.width=F.left/T*100+'%';c.classList.toggle('low',F.left<T*.2);$('#fTime').textContent='⏱ '+mmss(Math.ceil(F.left/1000));$('#fCells').innerHTML=F.items.map((_,i)=>`<span class="${i<F.done.size?'on':''}">🍪</span>`).join('')}
+function fDraw(){
+  const g=F.g,P=$('#fPan');ent=null;document.onkeydown=null;
+  if(g.mode==='pairs'){const B=F.items.slice(F.board*6,F.board*6+6);if(F.rb!==F.board){F.rb=F.board;F.rt=shuffle([0,1,2,3,4,5])}
+    const b=(i,s)=>{const id=F.board*6+i,d=F.done.has(id);return `<button data-s="${s}" data-i="${id}" ${d?'disabled class="done"':F.sel&&F.sel.s===s&&F.sel.i===id?'class="sel"':''}>${s==='L'?B[i].q:B[i].a}</button>`};
+    P.innerHTML=`<p class="center"><b>${g.head}</b></p><div class="cols">${B.map((_,k)=>b(k,'L')+b(F.rt[k],'R')).join('')}</div><div id="fMsg"></div>`;P.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>fPair(x.dataset.s,+x.dataset.i));return}
+  const it=F.items[F.queue[0]];
+  P.innerHTML=`<div class="fq">${it.q}</div>${g.mode==='type'?entry(it.p.f,fType)+'<div class="msg" id="msg" role="status"></div>':`<div class="fopt${g.c3?' c3':''}">${it.opts.map((o,i)=>`<button data-o="${i}">${g.c3?esc(o):o}</button>`).join('')}</div>`}<div id="fMsg"></div>`;
+  if(g.mode==='type')drawEnt();else P.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{if(!F.pause&&!F.over)fAns(it.opts[+x.dataset.o]===it.a)});
+}
+function fType(v){if(F.pause)return fNext();if(F.over)return;const p=F.items[F.queue[0]].p,r=judge(p,v);if(r==='equal')return setMsg(`Same amount! Write it as ${p.want}.`,0);fAns(r==='ok')}
+function fAns(ok){const id=F.queue.shift();if(ok){F.done.add(id);fBars();return F.done.size===12?fEnd(true):fDraw()}F.miss.add(id);F.queue.push(id);F.pause=true;fWhy(F.items[id].w)}
+function fWhy(w){$('#fMsg').innerHTML=`<div class="sol big2" style="max-width:560px;margin:14px auto 0"><b>Look again.</b> ${w}</div><div class="row"><button class="btn gold" onclick="fNext()">Carry on</button></div>`;$('#fMsg').scrollIntoView({block:'nearest'})}
+function fNext(){F.pause=false;F.last=performance.now();F.sel=null;fDraw()}
+function fPair(s,i){if(F.pause||F.over)return;if(!F.sel||F.sel.s===s){F.sel={s,i};return fDraw()}
+  const l=s==='L'?i:F.sel.i,r=s==='R'?i:F.sel.i;F.sel=null;
+  if(l===r){F.done.add(l);fBars();if(F.done.size===12)return fEnd(true);if([0,1,2,3,4,5].every(k=>F.done.has(F.board*6+k)))F.board++;return fDraw()}
+  F.miss.add(l);F.pause=true;fDraw();fWhy(F.items[l].w)}
+function fEnd(win){
+  F.over=true;clearInterval(F.tk);ent=null;document.onkeydown=null;const used=Math.max(1,Math.round((SECS[F.l][0]*1000-F.left)/1000));fBars();
+  if(win){const b=best.get();b[F.g.id]=Math.min(b[F.g.id]||1e9,used);best.set(b)}
+  const T0={match:'eq',sprint:'conv',scales:'cmp',rush:F.l===2?'mul':'add'}[F.g.id],look=[...F.miss].map(i=>`<li>${F.items[i].w}</li>`).join('');
+  $('#fPan').innerHTML=`<div class="center" style="font-size:54px">${win?'🎉':'⏰'}</div><h2 class="center" style="margin:4px 0">${win?`Finished in ${mmss(used)}`:'Time is up'}</h2><p class="center">${win?'The tray is full. Can you beat your own time?':'Try again. Ready gives you more time, or look at the lesson first.'}</p>${look?`<h3 style="margin:14px 0 0">Look at these again</h3><ul class="miss">${look}</ul>`:''}<div class="row"><button class="btn" onclick="fIntro(F.g.id)">↻ Play again</button><button class="btn" onclick="lesson('${T0}',0)">📖 See the lesson</button><button class="btn gold" onclick="home()">Start page</button></div>`;
+}
+$('#fBack').onclick=()=>home();
+
+home();
+</script>
+</body>
+</html>
