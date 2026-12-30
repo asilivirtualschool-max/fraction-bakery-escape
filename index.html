@@ -189,6 +189,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tray{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:10px;background:#aab8bf;border-radius:10px;padding:5px;text-align:center;font-size:clamp(16px,4vw,26px);line-height:1.3}
 .tray span{filter:grayscale(1);opacity:.2}.tray .on{filter:none;opacity:1}
 .fpan .fr{font-size:.86em}.cols button{min-height:60px}.fpan{min-height:380px}
+
+.tmr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.tmr button{background:#e9eefb;color:var(--ink);padding:12px 6px;font-size:14px;line-height:1.35;min-height:60px}.tmr button b{display:block;font-size:18px}.tmr button:hover{background:#d8e1f7}
+#roomTime{font-size:17px;font-variant-numeric:tabular-nums}#roomTime.low{background:#b8322f}
+@media(max-width:560px){.tmr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -202,12 +206,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="lv" id="lv"></div>
   <div class="band"><h2>Beat the timer</h2><p>Four quick games to build your speed. Choose your own time.</p><div class="tgs" id="timed"></div></div>
   <div class="band"><h2>Not sure how to do one? Learn it first</h2><p>Each short lesson shows you the method, then does one with you, step by step. You can also open the lesson from any lock.</p><div class="tops" id="tops"></div></div>
-  <div class="foot">The escape room has no timer. Your game is saved on this device, so you can stop and carry on later.</div>
+  <div class="foot">The escape room timer is your choice. Your game is saved on this device, so you can stop and carry on later.</div>
 </section>
 <section id="game" class="hidden">
   <div class="bar">
     <button class="btn" id="backBtn">◀ Start page</button>
     <div class="t" id="roomTitle"></div>
+    <span class="pill hidden" id="roomTime" role="timer" aria-label="Time left"></span>
     <button class="btn" id="lessonBtn">📖 Lessons</button>
     <button class="btn" id="teachBtn" aria-label="Teacher answers">🔑</button>
   </div>
@@ -456,9 +461,20 @@ function start(l){
   seed();const [word,clue]=pick(WORDS),P={};IDS.forEach(id=>P[id]=TOP[id].make(l));
   S={l,P,word,clue,letters:shuffle([...word]),solved:{},found:[],wrong:{},learnt:{},glove:false,wall:0,escaped:false};
   keep();enter();
-  modal(`<h2>The door has locked!</h2><p>You were tasting cookies when the bakery door clicked shut. The baker hid <b>seven letters</b> behind seven fraction locks.</p><p>Turn with ◀ and ▶ to see every corner. Click a lock to open it. Then spell the secret word at the door.</p><div class="hintbox">Stuck? Every lock has a hint, and a <b>Teach me</b> button that shows you how.</div><div class="row"><button class="btn gold" onclick="closeModal()">Look around</button></div>`);
+  modal(`<h2>The door has locked!</h2><p>You were tasting cookies when the bakery door clicked shut. The baker hid <b>seven letters</b> behind seven fraction locks.</p><p>Turn with ◀ and ▶ to see every corner. Click a lock to open it. Then spell the secret word at the door.</p><div class="hintbox">Stuck? Every lock has a hint, and a <b>Teach me</b> button that shows you how.</div><h3 style="margin:14px 0 0">Do you want a timer?</h3><p style="margin:4px 0">It stops while you are in a lesson.</p><div class="tmr"><button onclick="setTimer(0)"><b>No timer</b>Take your time</button>${TIMES.map(m=>`<button onclick="setTimer(${m})"><b>${m} min</b>Beat the clock</button>`).join('')}</div>`);
 }
-function enter(){$('#hub').classList.add('hidden');$('#game').classList.remove('hidden');$('#roomTitle').innerHTML=`Fraction Bakery Escape<small>${LV[S.l][0]}</small>`;render();scrollTo(0,0)}
+/* optional escape room timer: S.tl = minutes chosen (0 = none), S.left = milliseconds left, S.used = milliseconds played */
+const TIMES=[40,30,20];
+let rt=0;
+function setTimer(m){S.tl=m;S.left=m*6e4;S.used=0;keep();closeModal();roomClock()}
+const clockStopped=()=>!S||!S.tl||S.escaped||$('#game').classList.contains('hidden')||(!$('#ov').classList.contains('hidden')&&!!document.querySelector('#modal .dots,#modal .tops,#modal .tup'));
+function roomClock(){const p=$('#roomTime'),on=S&&S.tl;p.classList.toggle('hidden',!on);if(!on)return;const s=Math.ceil(S.left/1000),stop=clockStopped()&&!S.escaped;p.textContent=(stop?'⏸ ':'⏱ ')+`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;p.classList.toggle('low',S.left<12e4&&!S.escaped)}
+let saveAt=0;
+setInterval(()=>{const n=performance.now(),d=Math.min(1500,n-rt);rt=n;if(!S||$('#game').classList.contains('hidden'))return;
+  if(!clockStopped()){S.left-=d;S.used+=d;if(n-saveAt>4000){saveAt=n;keep()}if(S.left<=0){S.left=0;keep();timeUp()}}roomClock()},250);
+function timeUp(){modal(`<div class="tup center" style="font-size:54px">⏰</div><h2 class="center">Time is up!</h2><p class="center">${S.found.length===7?'Every lock is open. Only the door is left. ':S.found.length?`Locks open: ${S.found.length}. Locks left: ${7-S.found.length}. `:''}You can still escape.</p><div class="row"><button class="btn gold" onclick="moreTime(5)">Add 5 minutes</button><button class="btn" onclick="moreTime(0)">Carry on with no timer</button><button class="btn" onclick="start(S.l)">New game</button></div>`)}
+function moreTime(m){if(m){S.left=m*6e4;S.extra=1}else S.tl=0;keep();closeModal();roomClock()}
+function enter(){$('#hub').classList.add('hidden');$('#game').classList.remove('hidden');$('#roomTitle').innerHTML=`Fraction Bakery Escape<small>${LV[S.l][0]}</small>`;render();roomClock();scrollTo(0,0)}
 function render(){
   $('#svgWrap').innerHTML=drawWall(S,S.wall);$('#wallName').textContent=WALLS[S.wall];
   $('#itemSlot').className='slot let'+(S.glove?' full':'');$('#itemSlot').textContent=S.glove?'🧤':'';
@@ -469,7 +485,7 @@ function turn(d){S.wall=(S.wall+d+5)%5;render();keep()}
 /* ---------- window, message, number entry ---------- */
 function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),2800)}
 function modal(h){$('#toast').classList.add('hidden');$('#modal').innerHTML=`<button class="x" aria-label="Close" onclick="closeModal()">✕</button>`+h;$('#ov').classList.remove('hidden');$('#modal').scrollTop=0;document.onkeydown=e=>{if(e.key==='Escape')closeModal()}}
-function closeModal(){$('#ov').classList.add('hidden');ent=null;document.onkeydown=roomKeys}
+function closeModal(){if(S&&S.tl&&S.left<=0&&!S.escaped&&document.querySelector('#modal .tup')&&!$('#ov').classList.contains('hidden'))S.tl=0;$('#ov').classList.add('hidden');ent=null;document.onkeydown=roomKeys}
 function roomKeys(e){if($('#game').classList.contains('hidden')||!$('#ov').classList.contains('hidden'))return;if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1)}
 const setMsg=(t,bad)=>{const m=$('#msg');m.innerHTML=t;m.className='msg '+(bad?'bad':'ok')};
 const LAB={w:'whole number',n:'numerator',d:'denominator'};
@@ -555,7 +571,7 @@ function spUndo(){sp.pop();setMsg('',0);spDraw()}
 function spReset(){sp=[];setMsg('',0);spDraw()}
 function finish(){
   const again=IDS.filter(id=>S.learnt[id]||(S.wrong[id]||0)>1),nx=S.l<2?S.l+1:null;
-  modal(`<div class="center" style="font-size:56px">🥐</div><h2 class="center">You escaped the bakery!</h2><p class="center">The secret word was <b>${S.word}</b>.</p>
+  modal(`<div class="center" style="font-size:56px">🥐</div><h2 class="center">You escaped the bakery!</h2><p class="center">The secret word was <b>${S.word}</b>.${S.tl?`<br>⏱ You took ${Math.floor(S.used/6e4)} min ${Math.floor(S.used/1000)%60} s${S.extra?', with extra time':` of your ${S.tl} minutes`}.`:''}</p>
   ${again.length?`<div class="q"><b>Worth another look:</b> ${again.map(id=>TOP[id].name.toLowerCase()).join(', ')}.</div>`:''}
   <div class="hintbox"><b>Reflect in your notebook:</b> Which lock was the trickiest? What strategy helped you open it?</div>
   <div class="row"><button class="btn" onclick="start(S.l)">↻ Same level, new numbers</button>${nx!==null?`<button class="btn" onclick="start(${nx})">Try ${LV[nx][0]}</button>`:''}${again.length?`<button class="btn gold" onclick="lesson('${again[0]}',0)">📖 Practise ${TOP[again[0]].name.toLowerCase()}</button>`:'<button class="btn gold" onclick="home()">Start page</button>'}</div>`);
